@@ -119,6 +119,24 @@ public sealed record SetTests
     }
 
     [Fact]
+    public void ThrowsExceptionOnEquals()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Set<INumber<int>>([], x => new DeterminedHash(x)).Equals(
+                new Set<INumber<int>>([], x => new DeterminedHash(x))
+            )
+        );
+    }
+
+    [Fact]
+    public void ThrowsExceptionOnEqualsWithAnotherType()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Set<INumber<int>>([], x => new DeterminedHash(x)).Equals(new object())
+        );
+    }
+
+    [Fact]
     public void ThrowsExceptionOnGetHashCode()
     {
         _ = Assert.Throws<NotSupportedException>(() =>

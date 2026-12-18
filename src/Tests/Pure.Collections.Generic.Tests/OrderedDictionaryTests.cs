@@ -14,7 +14,9 @@ public sealed record OrderedDictionaryTests
     public void ReflectOrderOnKeys()
     {
         IReadOnlyCollection<INumber<int>> distinctNumbers =
-            new RandomIntCollection().ToArray();
+        [
+            .. new RandomIntCollection().DistinctBy(x => x.NumberValue),
+        ];
 
         IEnumerable<INumber<int>> keys = new OrderedDictionary<
             INumber<int>,
@@ -33,7 +35,9 @@ public sealed record OrderedDictionaryTests
     public void ReflectOrderOnValues()
     {
         IReadOnlyCollection<INumber<int>> distinctNumbers =
-            new RandomIntCollection().ToArray();
+        [
+            .. new RandomIntCollection().DistinctBy(x => x.NumberValue),
+        ];
 
         IEnumerable<INumber<int>> values = new OrderedDictionary<
             INumber<int>,
@@ -52,7 +56,9 @@ public sealed record OrderedDictionaryTests
     public void ReflectOrderOnEnumerator()
     {
         IReadOnlyCollection<INumber<int>> distinctNumbers =
-            new RandomIntCollection().ToArray();
+        [
+            .. new RandomIntCollection().DistinctBy(x => x.NumberValue),
+        ];
 
         IEnumerable<KeyValuePair<INumber<int>, INumber<int>>> values =
             new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
@@ -282,6 +288,173 @@ public sealed record OrderedDictionaryTests
                 x => x,
                 x => new DeterminedHash(x)
             ).Keys.Select(x => new MaterializedNumber<int>(x).Value)
+        );
+    }
+
+    [Fact]
+    public void ThrowsArgumentExceptionOnDuplicateKeysFromEveryMember()
+    {
+        IReadOnlyCollection<INumber<int>> numbers =
+        [
+            new Int(10),
+            new Int(11),
+            new Int(10),
+        ];
+
+        IReadOnlyDictionary<INumber<int>, INumber<int>> dictionary =
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                numbers,
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            );
+
+        IReadOnlyCollection<Func<object?>> members =
+        [
+            () => dictionary.Count,
+            () => dictionary.Keys,
+            () => dictionary.Values,
+            dictionary.GetEnumerator,
+            () => ((IEnumerable)dictionary).GetEnumerator(),
+            () => dictionary.ContainsKey(new Int(11)),
+            () => dictionary.TryGetValue(new Int(11), out _),
+            () => dictionary[new Int(11)],
+        ];
+
+        Assert.All(members, x =>
+            Assert.Equal(
+                "Source contains duplicate keys.",
+                Assert.Throws<ArgumentException>(x).Message
+            )
+        );
+    }
+
+    [Fact]
+    public void NotEnumerateSourceAgainAfterDuplicateKeysException()
+    {
+        RegeneratingIntCollection source = new RegeneratingIntCollection(3);
+
+        IReadOnlyDictionary<INumber<int>, INumber<int>> dictionary =
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                source,
+                _ => new Int(1),
+                x => x,
+                x => new DeterminedHash(x)
+            );
+
+        _ = Assert.Throws<ArgumentException>(() => dictionary.Count);
+        _ = Assert.Throws<ArgumentException>(() => dictionary.Keys);
+
+        Assert.Equal(1, source.EnumerationCount);
+    }
+
+    [Fact]
+    public void ThrowsKeyNotFoundExceptionOnMissingKey()
+    {
+        IReadOnlyCollection<INumber<int>> numbers = [new Int(10), new Int(11)];
+
+        IReadOnlyDictionary<INumber<int>, INumber<int>> dictionary =
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                numbers,
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            );
+
+        Assert.Equal(
+            "The given key was not present in the dictionary.",
+            Assert.Throws<KeyNotFoundException>(() => dictionary[new Int(12)]).Message
+        );
+    }
+
+    [Fact]
+    public void TryGetValueReturnsFalseOnMissingKey()
+    {
+        IReadOnlyCollection<INumber<int>> numbers = [new Int(10), new Int(11)];
+
+        IReadOnlyDictionary<INumber<int>, INumber<int>> dictionary =
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                numbers,
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            );
+
+        Assert.False(dictionary.TryGetValue(new Int(12), out INumber<int>? value));
+        Assert.Null(value);
+    }
+
+    [Fact]
+    public void ReadRegeneratingSourceOnce()
+    {
+        const int count = 5;
+        int keySelectorCalls = 0;
+        int valueSelectorCalls = 0;
+        RegeneratingIntCollection source = new RegeneratingIntCollection(count);
+
+        IReadOnlyDictionary<INumber<int>, INumber<int>> dictionary =
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                source,
+                x =>
+                {
+                    keySelectorCalls++;
+                    return x;
+                },
+                x =>
+                {
+                    valueSelectorCalls++;
+                    return x;
+                },
+                x => new DeterminedHash(x)
+            );
+
+        Assert.Equal(0, keySelectorCalls + valueSelectorCalls);
+
+        IEnumerable<int> expected = Enumerable.Range(0, count);
+
+        Assert.Equal(count, dictionary.Count);
+        Assert.Equal(expected, dictionary.Keys.Select(x => x.NumberValue));
+        Assert.Equal(expected, dictionary.Values.Select(x => x.NumberValue));
+        Assert.Equal(expected, dictionary.Select(x => x.Key.NumberValue));
+        Assert.Equal(expected, dictionary.Select(x => x.Value.NumberValue));
+        Assert.All(expected, x => Assert.True(dictionary.ContainsKey(new Int(x))));
+        Assert.All(expected, x => Assert.Equal(x, dictionary[new Int(x)].NumberValue));
+
+        Assert.Equal(1, source.EnumerationCount);
+        Assert.Equal(count, keySelectorCalls);
+        Assert.Equal(count, valueSelectorCalls);
+    }
+
+    [Fact]
+    public void ThrowsExceptionOnEquals()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                [],
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            ).Equals(
+                new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                    [],
+                    x => x,
+                    x => x,
+                    x => new DeterminedHash(x)
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public void ThrowsExceptionOnEqualsWithAnotherType()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                [],
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            ).Equals(new object())
         );
     }
 

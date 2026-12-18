@@ -25,6 +25,11 @@ internal sealed record EqualityComparerByDeterminedHash<T> : IEqualityComparer<T
         return hash.ToHashCode();
     }
 
+    public bool Equals(EqualityComparerByDeterminedHash<T>? other)
+    {
+        throw new NotSupportedException();
+    }
+
     public override int GetHashCode()
     {
         throw new NotSupportedException();

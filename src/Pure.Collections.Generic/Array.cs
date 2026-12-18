@@ -21,6 +21,11 @@ public sealed record Array<T> : IEnumerable<T>
         return GetEnumerator();
     }
 
+    public bool Equals(Array<T>? other)
+    {
+        throw new NotSupportedException();
+    }
+
     public override int GetHashCode()
     {
         throw new NotSupportedException();
