@@ -86,6 +86,11 @@ public sealed record Dictionary<TSource, TKey, TValue> : IReadOnlyDictionary<TKe
         return GetEnumerator();
     }
 
+    public bool Equals(Dictionary<TSource, TKey, TValue>? other)
+    {
+        throw new NotSupportedException();
+    }
+
     public override int GetHashCode()
     {
         throw new NotSupportedException();

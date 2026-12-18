@@ -426,6 +426,39 @@ public sealed record OrderedDictionaryTests
     }
 
     [Fact]
+    public void ThrowsExceptionOnEquals()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                [],
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            ).Equals(
+                new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                    [],
+                    x => x,
+                    x => x,
+                    x => new DeterminedHash(x)
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public void ThrowsExceptionOnEqualsWithAnotherType()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new OrderedDictionary<INumber<int>, INumber<int>, INumber<int>>(
+                [],
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            ).Equals(new object())
+        );
+    }
+
+    [Fact]
     public void ThrowsExceptionOnGetHashCode()
     {
         _ = Assert.Throws<NotSupportedException>(() =>

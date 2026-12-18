@@ -26,6 +26,11 @@ public sealed record Set<T> : IEnumerable<T>
         return GetEnumerator();
     }
 
+    public bool Equals(Set<T>? other)
+    {
+        throw new NotSupportedException();
+    }
+
     public override int GetHashCode()
     {
         throw new NotSupportedException();

@@ -96,6 +96,11 @@ public sealed record OrderedDictionary<TSource, TKey, TValue>
         return GetEnumerator();
     }
 
+    public bool Equals(OrderedDictionary<TSource, TKey, TValue>? other)
+    {
+        throw new NotSupportedException();
+    }
+
     public override int GetHashCode()
     {
         throw new NotSupportedException();

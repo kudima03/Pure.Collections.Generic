@@ -54,6 +54,11 @@ public sealed record Lookup<TSource, TKey, TValue> : ILookup<TKey, TValue>
         return Inner.Contains(key);
     }
 
+    public bool Equals(Lookup<TSource, TKey, TValue>? other)
+    {
+        throw new NotSupportedException();
+    }
+
     public override int GetHashCode()
     {
         throw new NotSupportedException();

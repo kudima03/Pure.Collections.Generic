@@ -66,6 +66,7 @@ Console.WriteLine(array.Sum()); // 6
 ## Design Principles
 
 - **Hash-based equality** — `Set<T>`, `Dictionary`, `OrderedDictionary` and `Lookup` compare elements or keys by their `IDeterminedHash` byte sequences, not by `object.GetHashCode()`. `Array<T>` is a plain lazy array wrapper.
+- **No structural equality** — `Equals`, `GetHashCode` and `ToString` of the collections themselves throw `NotSupportedException`.
 - **AOT-compatible** — no reflection; all generics are constrained at compile time.
 
 ## Dependencies

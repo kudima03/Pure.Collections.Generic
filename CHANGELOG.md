@@ -10,6 +10,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Breaking:** `Equals` now throws `NotSupportedException` on every
+  collection, as `GetHashCode` and `ToString` already did. Previously, two
+  collections with equal contents silently compared as different. This also
+  affects `==` and `!=` between two different instances of the same collection
+  type, and `x == null` on a non-null variable: use `x is null` instead.
 - **Breaking:** `OrderedDictionary<TSource, TKey, TValue>` now throws
   `ArgumentException` from every member when the source contains duplicate
   keys. Previously, enumeration, `Keys` and `Values` returned the same key

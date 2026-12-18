@@ -201,6 +201,39 @@ public sealed record LookupTests
     }
 
     [Fact]
+    public void ThrowsExceptionOnEquals()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Lookup<INumber<int>, INumber<int>, INumber<int>>(
+                [],
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            ).Equals(
+                new Lookup<INumber<int>, INumber<int>, INumber<int>>(
+                    [],
+                    x => x,
+                    x => x,
+                    x => new DeterminedHash(x)
+                )
+            )
+        );
+    }
+
+    [Fact]
+    public void ThrowsExceptionOnEqualsWithAnotherType()
+    {
+        _ = Assert.Throws<NotSupportedException>(() =>
+            new Lookup<INumber<int>, INumber<int>, INumber<int>>(
+                [],
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            ).Equals(new object())
+        );
+    }
+
+    [Fact]
     public void ThrowsExceptionOnGetHashCode()
     {
         _ = Assert.Throws<NotSupportedException>(() =>
