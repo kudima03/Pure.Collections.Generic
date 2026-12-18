@@ -186,6 +186,21 @@ public sealed record LookupTests
     }
 
     [Fact]
+    public void ReturnsEmptySequenceOnMissingKey()
+    {
+        IReadOnlyCollection<INumber<int>> numbers = [new Int(10), new Int(11)];
+
+        Assert.Empty(
+            new Lookup<INumber<int>, INumber<int>, INumber<int>>(
+                numbers,
+                x => x,
+                x => x,
+                x => new DeterminedHash(x)
+            )[new Int(12)]
+        );
+    }
+
+    [Fact]
     public void ThrowsExceptionOnGetHashCode()
     {
         _ = Assert.Throws<NotSupportedException>(() =>

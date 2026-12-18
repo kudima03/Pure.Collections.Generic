@@ -32,8 +32,23 @@ public sealed record Dictionary<TSource, TKey, TValue> : IReadOnlyDictionary<TKe
     )
     {
         _lazyDictionary = new Lazy<IReadOnlyDictionary<TKey, TValue>>(() =>
-            source.ToFrozenDictionary(keySelector, valueSelector, comparer)
-        );
+        {
+            KeyValuePair<TKey, TValue>[] pairs =
+            [
+                .. source.Select(x => new KeyValuePair<TKey, TValue>(
+                    keySelector(x),
+                    valueSelector(x)
+                )),
+            ];
+
+            FrozenDictionary<TKey, TValue> dictionary = pairs.ToFrozenDictionary(
+                comparer
+            );
+
+            return dictionary.Count == pairs.Length
+                ? dictionary
+                : throw new ArgumentException("Source contains duplicate keys.");
+        });
     }
 
     private IReadOnlyDictionary<TKey, TValue> Inner => _lazyDictionary.Value;
@@ -54,7 +69,12 @@ public sealed record Dictionary<TSource, TKey, TValue> : IReadOnlyDictionary<TKe
         return Inner.TryGetValue(key, out value);
     }
 
-    public TValue this[TKey key] => Inner[key];
+    public TValue this[TKey key] =>
+        Inner.TryGetValue(key, out TValue? value)
+            ? value
+            : throw new KeyNotFoundException(
+                "The given key was not present in the dictionary."
+            );
 
     public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator()
     {

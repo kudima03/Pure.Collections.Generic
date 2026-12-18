@@ -11,7 +11,9 @@ Generic collection types for the **Pure** ecosystem — immutable-friendly colle
 
 `Pure.Collections.Generic` provides collection types designed to integrate with the `IDeterminedHash` equality model. `Set<T>`, `Dictionary<TSource, TKey, TValue>`, `OrderedDictionary<TSource, TKey, TValue>` and `Lookup<TSource, TKey, TValue>` take a `Func<T, IDeterminedHash>` (or `Func<TKey, IDeterminedHash>`) hash factory and compare elements or keys by the byte sequence of the hash it returns. `Array<T>` takes no hash factory and does no hash-based comparison.
 
-The dictionary and lookup types are built from a `source` sequence plus key and value selectors, and every collection builds its contents lazily on first access.
+The dictionary and lookup types are built from a `source` sequence plus key and value selectors, and every collection builds its contents lazily on first access. The source is enumerated once, and every member reads from that result.
+
+`Dictionary` and `OrderedDictionary` require unique keys: if the source contains duplicates, every member throws `ArgumentException`. Their indexers throw `KeyNotFoundException` for a missing key. Neither message includes the key, because Pure types throw from `ToString`. `Set<T>` drops duplicates silently, and `Lookup` groups them.
 
 ## Types
 

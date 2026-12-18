@@ -9,9 +9,10 @@ public sealed record OrderedDictionary<TSource, TKey, TValue>
     : IReadOnlyDictionary<TKey, TValue>
     where TKey : notnull
 {
-    private readonly Lazy<IReadOnlyDictionary<TKey, TValue>> _lazyDictionary;
-
-    private readonly Lazy<IEnumerable<KeyValuePair<TKey, TValue>>> _lazyCollection;
+    private readonly Lazy<(
+        IReadOnlyDictionary<TKey, TValue> Dictionary,
+        IReadOnlyCollection<KeyValuePair<TKey, TValue>> Pairs
+    )> _lazySnapshot;
 
     public OrderedDictionary(
         IEnumerable<TSource> source,
@@ -34,22 +35,33 @@ public sealed record OrderedDictionary<TSource, TKey, TValue>
         IEqualityComparer<TKey> comparer
     )
     {
-        _lazyDictionary = new Lazy<IReadOnlyDictionary<TKey, TValue>>(() =>
-            source.ToFrozenDictionary(keySelector, valueSelector, comparer)
-        );
+        _lazySnapshot = new Lazy<(
+            IReadOnlyDictionary<TKey, TValue>,
+            IReadOnlyCollection<KeyValuePair<TKey, TValue>>
+        )>(() =>
+        {
+            KeyValuePair<TKey, TValue>[] pairs =
+            [
+                .. source.Select(x => new KeyValuePair<TKey, TValue>(
+                    keySelector(x),
+                    valueSelector(x)
+                )),
+            ];
 
-        _lazyCollection = new Lazy<IEnumerable<KeyValuePair<TKey, TValue>>>(() =>
-            source.Select(x => new KeyValuePair<TKey, TValue>(
-                keySelector(x),
-                valueSelector(x)
-            ))
-        );
+            FrozenDictionary<TKey, TValue> dictionary = pairs.ToFrozenDictionary(
+                comparer
+            );
+
+            return dictionary.Count == pairs.Length
+                ? (dictionary, pairs)
+                : throw new ArgumentException("Source contains duplicate keys.");
+        });
     }
 
-    private IReadOnlyDictionary<TKey, TValue> InnerDict => _lazyDictionary.Value;
+    private IReadOnlyDictionary<TKey, TValue> InnerDict => _lazySnapshot.Value.Dictionary;
 
-    private IEnumerable<KeyValuePair<TKey, TValue>> InnerCollection =>
-        _lazyCollection.Value;
+    private IReadOnlyCollection<KeyValuePair<TKey, TValue>> InnerCollection =>
+        _lazySnapshot.Value.Pairs;
 
     public int Count => InnerDict.Count;
 
@@ -67,7 +79,12 @@ public sealed record OrderedDictionary<TSource, TKey, TValue>
         return InnerDict.TryGetValue(key, out value);
     }
 
-    public TValue this[TKey key] => InnerDict[key];
+    public TValue this[TKey key] =>
+        InnerDict.TryGetValue(key, out TValue? value)
+            ? value
+            : throw new KeyNotFoundException(
+                "The given key was not present in the dictionary."
+            );
 
     public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator()
     {

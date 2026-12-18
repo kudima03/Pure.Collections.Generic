@@ -6,6 +6,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `OrderedDictionary<TSource, TKey, TValue>` now throws
+  `ArgumentException` from every member when the source contains duplicate
+  keys. Previously, enumeration, `Keys` and `Values` returned the same key
+  more than once. Remove the duplicates from the source, or use
+  `Lookup<TSource, TKey, TValue>` to keep several values per key.
+
+### Fixed
+
+- `OrderedDictionary<TSource, TKey, TValue>` now enumerates its source once, on
+  first access, and calls each selector once per item. Previously, lookups and
+  enumeration could disagree when the source returned different items on each
+  enumeration.
+- Duplicate keys in `Dictionary<TSource, TKey, TValue>` and
+  `OrderedDictionary<TSource, TKey, TValue>` now cause an `ArgumentException`,
+  and a missing key in their indexers causes a `KeyNotFoundException`.
+  Previously, keys that throw from `ToString`, as all Pure primitives do,
+  turned both into a `NotSupportedException`.
+
+---
+
 ## [0.1.0-preview.3.1.0] — 2026-11-11
 
 ### Added
