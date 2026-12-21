@@ -9,10 +9,10 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="10.1.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.1" />
-    <PackageReference Include="Pure.HashCodes" Version="2.1.0" />
-    <PackageReference Include="Pure.Primitives" Version="4.0.0" />
-    <PackageReference Include="Pure.Primitives.Materialized" Version="0.1.0" />
-    <PackageReference Include="Pure.Primitives.Random" Version="0.9.0" />
+    <PackageReference Include="Pure.HashCodes" Version="3.0.0" />
+    <PackageReference Include="Pure.Primitives" Version="4.1.0" />
+    <PackageReference Include="Pure.Primitives.Materialized" Version="1.0.0" />
+    <PackageReference Include="Pure.Primitives.Random" Version="1.0.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
